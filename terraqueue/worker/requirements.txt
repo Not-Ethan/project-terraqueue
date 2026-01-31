@@ -1,0 +1,11 @@
+# TerraQueue Worker Dependencies
+# Python 3.11+
+
+# AWS SDK for Python - Secrets Manager integration
+boto3>=1.28.0
+
+# PostgreSQL adapter for Python with binary wheels (faster installation)
+psycopg2-binary>=2.9.0
+
+# Type hints support for older Python versions (optional, for development)
+typing-extensions>=4.0.0
