@@ -1,6 +1,10 @@
 # TerraQueue - Example Variables
 # Copy this file to terraform.tfvars and update with your values
 
+# =============================================================================
+# General Configuration
+# =============================================================================
+
 # AWS region for all resources
 aws_region = "us-east-1"
 
@@ -9,3 +13,172 @@ environment = "dev"
 
 # Project name used for resource naming and tagging
 project_name = "terraqueue"
+
+# =============================================================================
+# Networking (REQUIRED)
+# =============================================================================
+
+# VPC ID where all resources will be deployed
+vpc_id = "vpc-xxxxxxxxxxxxxxxxx"
+
+# Subnet IDs for the Aurora database (minimum 2 for HA, should be private subnets)
+database_subnet_ids = [
+  "subnet-xxxxxxxxxxxxxxxxx",
+  "subnet-yyyyyyyyyyyyyyyyy"
+]
+
+# Subnet IDs for ECS tasks (should be private subnets with NAT gateway access)
+compute_subnet_ids = [
+  "subnet-xxxxxxxxxxxxxxxxx",
+  "subnet-yyyyyyyyyyyyyyyyy"
+]
+
+# Optional: Additional CIDR blocks allowed to access the database
+# database_allowed_cidr_blocks = ["10.0.0.0/8"]
+
+# Optional: Security group IDs that can access ECS tasks
+# compute_allowed_security_group_ids = ["sg-xxxxxxxxxxxxxxxxx"]
+
+# Optional: CIDR blocks that can access ECS tasks
+# compute_allowed_cidr_blocks = ["10.0.0.0/8"]
+
+# =============================================================================
+# Database Configuration
+# =============================================================================
+
+# Name of the default database
+database_name = "terraqueue"
+
+# Master username (avoid using "admin" or "postgres")
+database_master_username = "terraqueue_admin"
+
+# Aurora PostgreSQL engine version
+database_engine_version = "15.4"
+
+# Instance class (use "db.serverless" for Serverless v2)
+database_instance_class = "db.serverless"
+
+# Number of instances (1 writer + N-1 readers)
+database_instance_count = 2
+
+# Serverless v2 capacity settings (ACUs)
+database_serverless_min_capacity = 0.5
+database_serverless_max_capacity = 4
+
+# Backup configuration
+database_backup_retention_period = 7
+database_preferred_backup_window = "03:00-04:00"
+database_preferred_maintenance_window = "sun:04:00-sun:05:00"
+
+# Security settings
+database_deletion_protection = true
+database_skip_final_snapshot = false
+database_iam_auth_enabled = true
+database_storage_encrypted = true
+
+# Optional: Custom KMS key for encryption (omit to use AWS managed key)
+# database_kms_key_id = "arn:aws:kms:us-east-1:123456789012:key/xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx"
+
+# Performance Insights
+database_performance_insights_enabled = true
+database_performance_insights_retention = 7  # 7 days (free tier)
+
+# CloudWatch logs to export
+database_cloudwatch_logs_exports = ["postgresql"]
+
+# =============================================================================
+# Queue Configuration
+# =============================================================================
+
+# Queue name (will be prefixed with project_name-environment)
+queue_name = "expense-processor"
+
+# Visibility timeout (how long a message is hidden after being received)
+queue_visibility_timeout = 300  # 5 minutes
+
+# Message retention period
+queue_message_retention = 1209600  # 14 days (maximum)
+
+# Maximum message size in bytes
+queue_max_message_size = 262144  # 256 KB
+
+# Delay before messages become visible
+queue_delay_seconds = 0
+
+# Long polling wait time
+queue_receive_wait_time = 20  # Maximum for long polling
+
+# Dead-letter queue settings
+queue_max_receive_count = 3  # Attempts before moving to DLQ
+queue_dlq_message_retention = 1209600  # 14 days
+
+# Optional: Custom KMS key for encryption (omit to use AWS managed key)
+# queue_kms_key_id = "arn:aws:kms:us-east-1:123456789012:key/xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx"
+queue_kms_data_key_reuse_period = 300
+
+# CloudWatch alarm settings for queue depth
+queue_alarm_threshold = 100
+queue_alarm_evaluation_periods = 3
+queue_alarm_period = 300
+
+# =============================================================================
+# Compute Configuration (REQUIRED: container_image)
+# =============================================================================
+
+# Docker image for the worker container (REQUIRED)
+# Example ECR: 123456789012.dkr.ecr.us-east-1.amazonaws.com/terraqueue-worker:latest
+# Example Docker Hub: myorg/terraqueue-worker:latest
+container_image = "123456789012.dkr.ecr.us-east-1.amazonaws.com/terraqueue-worker:latest"
+
+# Container port (if your worker exposes a health check endpoint)
+container_port = 8080
+
+# Container resources
+container_cpu = 256     # 0.25 vCPU
+container_memory = 512  # 512 MB
+
+# Optional: Additional environment variables
+# additional_environment_variables = [
+#   { name = "LOG_LEVEL", value = "INFO" },
+#   { name = "BATCH_SIZE", value = "10" }
+# ]
+
+# ECS service settings
+ecs_desired_count = 1
+ecs_deployment_minimum_healthy_percent = 100
+ecs_deployment_maximum_percent = 200
+
+# ECS debugging (enable ECS Exec)
+ecs_enable_execute_command = true
+
+# Network settings (false for private subnets with NAT)
+ecs_assign_public_ip = false
+
+# Auto-scaling settings
+ecs_enable_autoscaling = true
+ecs_autoscaling_min_capacity = 1
+ecs_autoscaling_max_capacity = 10
+ecs_scale_up_threshold = 10    # Messages in queue to trigger scale up
+ecs_scale_down_threshold = 0   # Messages in queue to trigger scale down
+ecs_scale_up_cooldown = 60     # Seconds after scale up before another scale action
+ecs_scale_down_cooldown = 300  # Seconds after scale down before another scale action
+
+# Optional: Additional IAM policies for the task role
+# additional_task_role_policy_arns = [
+#   "arn:aws:iam::123456789012:policy/my-custom-policy"
+# ]
+
+# Optional: Additional IAM policies for the execution role
+# additional_execution_role_policy_arns = []
+
+# CloudWatch log retention
+ecs_log_retention_days = 30
+
+# =============================================================================
+# Alerting
+# =============================================================================
+
+# Optional: SNS topic ARNs for CloudWatch alarm notifications
+# alarm_sns_topic_arns = [
+#   "arn:aws:sns:us-east-1:123456789012:terraqueue-alerts"
+# ]
