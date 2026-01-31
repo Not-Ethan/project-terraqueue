@@ -226,6 +226,25 @@ output "secrets_manager_password_command" {
 }
 
 # -----------------------------------------------------------------------------
+# Observability Dashboard Outputs
+# -----------------------------------------------------------------------------
+
+output "dashboard_name" {
+  description = "Name of the CloudWatch dashboard"
+  value       = module.dashboard.dashboard_name
+}
+
+output "dashboard_arn" {
+  description = "ARN of the CloudWatch dashboard"
+  value       = module.dashboard.dashboard_arn
+}
+
+output "dashboard_url" {
+  description = "URL to access the CloudWatch dashboard in the AWS Console"
+  value       = module.dashboard.dashboard_url
+}
+
+# -----------------------------------------------------------------------------
 # Summary Output
 # -----------------------------------------------------------------------------
 
@@ -253,6 +272,11 @@ output "deployment_summary" {
       cluster = module.compute.cluster_name
       service = module.compute.service_name
       logs    = module.compute.log_group_name
+    }
+
+    dashboard = {
+      name = module.dashboard.dashboard_name
+      url  = module.dashboard.dashboard_url
     }
   }
 }

@@ -564,3 +564,18 @@ variable "alarm_sns_topic_arns" {
   type        = list(string)
   default     = []
 }
+
+# -----------------------------------------------------------------------------
+# Observability Dashboard
+# -----------------------------------------------------------------------------
+
+variable "dashboard_period" {
+  description = "Default period for CloudWatch dashboard widgets in seconds"
+  type        = number
+  default     = 300
+
+  validation {
+    condition     = var.dashboard_period >= 60 && var.dashboard_period % 60 == 0
+    error_message = "Dashboard period must be at least 60 seconds and a multiple of 60."
+  }
+}

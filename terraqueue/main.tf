@@ -251,3 +251,32 @@ module "compute" {
 
   tags = local.common_tags
 }
+
+# -----------------------------------------------------------------------------
+# Observability Dashboard - CloudWatch
+# -----------------------------------------------------------------------------
+
+module "dashboard" {
+  source = "./dashboards"
+
+  project_name = var.project_name
+  environment  = var.environment
+  aws_region   = var.aws_region
+
+  # Queue identifiers
+  queue_name = module.queue.queue_name
+  dlq_name   = module.queue.dlq_name
+
+  # ECS identifiers
+  ecs_cluster_name = module.compute.cluster_name
+  ecs_service_name = module.compute.service_name
+
+  # Database identifiers
+  db_cluster_identifier  = module.database.cluster_identifier
+  db_instance_identifier = module.database.writer_instance_id
+
+  # Dashboard configuration
+  dashboard_period = var.dashboard_period
+
+  tags = local.common_tags
+}
